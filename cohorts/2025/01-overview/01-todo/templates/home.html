@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>Create a new TODO</h2>
+<form method="post" action="{% url 'todos:create' %}">
+  {% csrf_token %}
+  <div>
+    <label>Title: <input type="text" name="title" required></label>
+  </div>
+  <div>
+    <label>Description: <input type="text" name="description"></label>
+  </div>
+  <div>
+    <label>Due date (ISO): <input type="text" name="due_date" placeholder="YYYY-MM-DDTHH:MM:SS"></label>
+  </div>
+  <div>
+    <button type="submit">Create</button>
+  </div>
+</form>
+
+<h2>Todos</h2>
+{% for t in todos %}
+  <div class="todo">
+    <strong class="{% if t.resolved %}resolved{% endif %}">{{ t.title }}</strong>
+    <div>{{ t.description }}</div>
+    <div>Due: {{ t.due_date }}</div>
+    <div>
+      <a href="{% url 'todos:toggle' t.pk %}">{% if t.resolved %}Unresolve{% else %}Resolve{% endif %}</a>
+      |
+      <a href="{% url 'todos:edit' t.pk %}">Edit</a>
+      |
+      <a href="{% url 'todos:delete' t.pk %}">Delete</a>
+    </div>
+  </div>
+{% empty %}
+  <p>No todos yet.</p>
+{% endfor %}
+
+{% if edit %}
+  <h2>Edit TODO</h2>
+  <form method="post" action="{% url 'todos:edit' edit.pk %}">
+    {% csrf_token %}
+    <div>
+      <label>Title: <input type="text" name="title" value="{{ edit.title }}" required></label>
+    </div>
+    <div>
+      <label>Description: <input type="text" name="description" value="{{ edit.description }}"></label>
+    </div>
+    <div>
+      <label>Due date (ISO): <input type="text" name="due_date" value="{{ edit.due_date }}"></label>
+    </div>
+    <div>
+      <button type="submit">Save</button>
+    </div>
+  </form>
+{% endif %}
+
+{% endblock %}
